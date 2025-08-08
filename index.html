@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Eierkooktimer" />
+  <meta name="theme-color" content="#0b0f14" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAQAAAAAYLlVAAAAnUlEQVR42u3XwQ3CMBAF0XcQ2WYI9hAOkAPlAMlIDMdgUkHEQnT0mtw9zX69mP2PQH1uvJUstgYCQBAkAQJAECSATwvngC0jhsbGxsbK5nMNcG63gLrs6EtF7Gc6rQ7kCeSVN6AfmsyPt6m+qdyXrnZzUGRz2weTuu7Aqv52Y4Op1UX7D40N1QvUti32dXV53vmxf2vE/P6JX6Dbf0ho9rsztAkAQJAECSwD/wBmhq07QuXjHgAAAABJRU5ErkJggg==" />
+  <title>🥚 Slimme Eierkook‑timer</title>
+  <style>
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: calc(32px + env(safe-area-inset-top)) 18px calc(44px + env(safe-area-inset-bottom));
+    }
+    /* rest van CSS blijft hetzelfde */
+  </style>
+  <style>
+    /* iOS safe-area support voor fullscreen PWA */
+    .wrap{padding:calc(32px + env(safe-area-inset-top)) 18px calc(44px + env(safe-area-inset-bottom));}
+  </style>
+</head>
+<body>
+  <!-- rest van HTML en JS blijft hetzelfde -->
+  <script>
+    function chime(){
+      try{
+        const ctx = new (window.AudioContext||window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type='sine'; o.frequency.value=880;
+        o.connect(g);
+        g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.5);
+        o.start();
+        o.stop(ctx.currentTime+0.55);
+        setTimeout(()=>{o.disconnect(); g.disconnect(); ctx.close();}, 600);
+      }catch(e){/* ignore */}
+    }
+  </script>
+  <!-- Ping‑geluid bij einde -->
+  <audio id="ping" preload="auto" src="data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABYAAAABAAACaW5mbyBzaW1wbGUgcGluZwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//tQAAAP//AAAAAP//tQAAAP//AAAAAP//tQAAAP//AAAA" ></audio>
+  <script>
+    // Speel een subtiele ping zodra de status "KLAAR" toont
+    (function(){
+      function playPing(){
+        var el = document.getElementById('ping'); if(!el) return;
+        try{ el.currentTime = 0; el.play(); }catch(e){}
+      }
+      var t = document.getElementById('calcSummary');
+      if(!t) return;
+      var obs = new MutationObserver(function(){
+        var txt = (t.textContent||'').toUpperCase();
+        if(txt.includes('KLAAR')){ playPing(); }
+      });
+      obs.observe(t, {childList:true, characterData:true, subtree:true});
+    })();
+  </script>
+</body>
+</html>
